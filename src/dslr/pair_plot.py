@@ -11,10 +11,11 @@ if __name__ == "__main__":
         sys.exit(1)
 
     df = pd.read_csv(sys.argv[1])
-    df = df.fillna(0)
-
+    
     if 'Index' in df.columns:
         df = df.drop(columns=['Index'])
+        
+    df = df.fillna(0)
 
     G = df[df['Hogwarts House'] == 'Gryffindor'].select_dtypes(include=[np.number])
     S = df[df['Hogwarts House'] == 'Slytherin'].select_dtypes(include=[np.number])
