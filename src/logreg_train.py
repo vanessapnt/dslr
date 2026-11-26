@@ -4,11 +4,23 @@ import json
 
 HOUSES = ["Gryffindor", "Hufflepuff", "Ravenclaw", "Slytherin"]
 
-FEATURES = ["Astronomy", "Herbology", "Divination", "Muggle Studies", "Ancient Runes",] #TODO
+FEATURES = [
+    "Astronomy",
+    "Herbology",
+    "Divination",
+    "Muggle Studies",
+    "Ancient Runes",
+    "History of Magic",
+    "Transfiguration",
+    "Potions",
+    "Charms",
+    "Flying",
+]
 
 ALPHA = 0.1
 N_ITERS = 2000
 EPS = 1e-15
+BATCH_SIZE = 32
 
 def load_dataset(path):
     with open(path) as f:
@@ -70,6 +82,10 @@ def gradient(theta, X, y):
     errors = h(theta, X) - y
     return np.dot(X.T, errors) / m
 
+def stochastic_gradient(theta, x_i, y_i):
+    error = h(theta, x_i) - y_i
+    return error * x_i # tous les grads calcules d'un coup
+
 def gradient_descent(X, y, alpha, n_iters, house):
     n_params = X.shape[1]
     theta = np.zeros(n_params)
@@ -83,10 +99,55 @@ def gradient_descent(X, y, alpha, n_iters, house):
             print(f"  [{house:10s}] iteration {it:5d} | cost = {cost:.4f}")
     return theta
 
+def stochastic_gradient_descent(X, y, alpha, n_iters, house):
+    n_params = X.shape[1]
+    m = X.shape[0]
+    theta = np.zeros(n_params)
+    for it in range(n_iters):
+        for k in np.random.permutation(m):
+            grad = stochastic_gradient(theta, X[k], y[k]) 
+            for j in range(n_params):
+                theta[j] = theta[j] - alpha * grad[j]
+
+        if it % 500 == 0 or it == n_iters - 1:
+            cost = cost_func(theta, X, y)
+            print(f"  [{house:10s}] iteration {it:5d} | cost = {cost:.4f}")
+    return theta
+
+def mini_batch_gradient_descent(X, y, alpha, n_iters, house):
+    n_params = X.shape[1]
+    m = X.shape[0]
+    theta = np.zeros(n_params)
+    for it in range(n_iters):
+        idx = np.random.permutation(m)
+        for start in range(0, m, BATCH_SIZE):
+            batch = idx[start:start + BATCH_SIZE]
+            grad = gradient(theta, X[batch], y[batch])
+            for j in range(n_params):
+                theta[j] = theta[j] - alpha * grad[j]
+
+        if it % 500 == 0 or it == n_iters - 1:
+            cost = cost_func(theta, X, y)
+            print(f"  [{house:10s}] iteration {it:5d} | cost = {cost:.4f}")
+    return theta
+
+ALGOS = {
+    "gd": (gradient_descent, N_ITERS),
+    "sgd": (stochastic_gradient_descent, 20),
+    "minibatch": (mini_batch_gradient_descent, 100),
+}
+DEFAULT_ALGO = "gd"
+
 def main():
-    if len(sys.argv) != 2:
-        print("Usage : python logreg_train.py dataset_train.csv")
+    if len(sys.argv) not in [2, 3]:
+        print(f"Usage : python logreg_train.py dataset_train.csv [{'|'.join(ALGOS)}]")
         return
+
+    algo_name = sys.argv[2] if len(sys.argv) == 3 else DEFAULT_ALGO
+    if algo_name not in ALGOS:
+        print(f"Algos disponibles : {', '.join(ALGOS)}")
+        return
+    optimize, n_iters = ALGOS[algo_name]
 
     X_raw, houses = load_dataset(sys.argv[1])
 
@@ -101,7 +162,7 @@ def main():
     thetas = {}
     for house in HOUSES:
         y = (houses == house).astype(float)
-        thetas[house] = gradient_descent(X, y, ALPHA, N_ITERS, house)
+        thetas[house] = optimize(X, y, ALPHA, n_iters, house)
 
     probas = np.column_stack([h(thetas[house], X) for house in HOUSES])
     predicted = np.array(HOUSES)[np.argmax(probas, axis=1)]
