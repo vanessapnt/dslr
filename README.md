@@ -15,3 +15,19 @@ uv sync #créer le .venv et installer les dépendances
 ### &rarr; notebooks/data_analysis.ipynb ou src/dslr/describe.py
 
 Display toutes les informations des features numerqiues d'un fichier de données .csv
+
+## Data Visualization
+
+### &rarr; notebooks/data_visualization.ipynb
+
+### Histogram &rarr; src/dslr/histogram.py
+
+L'histogramme nous montre la distribution des 4 maisons sur une même matière. Cela permet de représenter visuellement les classes peut discriminantes et donc à faible valeur pour l'apprentissage.
+
+### Scatter Plot &rarr; src/dslr/scatter_plot.py
+
+Le Scatter plot (par pair) compare les matières deux à deux pour repérer celles qui sont similaires pour minimiser la redondance des features.
+
+### Pair plot &rarr; src/dslr/pair_plot.py
+
+Le Pair plot rassemble tous les plots avec les histogrammes en diagonale pour comparer toutes les données et mieux choisir nos futurs features.
