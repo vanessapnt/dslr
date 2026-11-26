@@ -4,11 +4,23 @@ import json
 
 HOUSES = ["Gryffindor", "Hufflepuff", "Ravenclaw", "Slytherin"]
 
-FEATURES = ["Astronomy", "Herbology", "Divination", "Muggle Studies", "Ancient Runes",] #TODO
+FEATURES = [
+    "Astronomy",
+    "Herbology",
+    "Divination",
+    "Muggle Studies",
+    "Ancient Runes",
+    "History of Magic",
+    "Transfiguration",
+    "Potions",
+    "Charms",
+    "Flying",
+]
 
 ALPHA = 0.1
 N_ITERS = 2000
 EPS = 1e-15
+BATCH_SIZE = 32
 
 def load_dataset(path):
     with open(path) as f:
@@ -72,7 +84,7 @@ def gradient(theta, X, y):
 
 def stochastic_gradient(theta, x_i, y_i):
     error = h(theta, x_i) - y_i
-    return error * x_i #tous les grads calcules d'un coup
+    return error * x_i # tous les grads calcules d'un coup
 
 def gradient_descent(X, y, alpha, n_iters, house):
     n_params = X.shape[1]
@@ -102,9 +114,27 @@ def stochastic_gradient_descent(X, y, alpha, n_iters, house):
             print(f"  [{house:10s}] iteration {it:5d} | cost = {cost:.4f}")
     return theta
 
+def mini_batch_gradient_descent(X, y, alpha, n_iters, house):
+    n_params = X.shape[1]
+    m = X.shape[0]
+    theta = np.zeros(n_params)
+    for it in range(n_iters):
+        idx = np.random.permutation(m)
+        for start in range(0, m, BATCH_SIZE):
+            batch = idx[start:start + BATCH_SIZE]
+            grad = gradient(theta, X[batch], y[batch])
+            for j in range(n_params):
+                theta[j] = theta[j] - alpha * grad[j]
+
+        if it % 500 == 0 or it == n_iters - 1:
+            cost = cost_func(theta, X, y)
+            print(f"  [{house:10s}] iteration {it:5d} | cost = {cost:.4f}")
+    return theta
+
 ALGOS = {
     "gd": (gradient_descent, N_ITERS),
     "sgd": (stochastic_gradient_descent, 20),
+    "minibatch": (mini_batch_gradient_descent, 100),
 }
 DEFAULT_ALGO = "gd"
 
