@@ -86,8 +86,18 @@ def main():
         print("Usage : python logreg_predict.py dataset_test.csv weights.json")
         return
 
-    features, houses, mean, std, thetas = load_weights(sys.argv[2])
-    indexes, X_raw = load_dataset(sys.argv[1], features)
+    try:
+        features, houses, mean, std, thetas = load_weights(sys.argv[2])
+    except (OSError, ValueError, KeyError) as e:
+        print(f"Erreur : fichier de poids invalide '{sys.argv[2]}' ({e})")
+        print("Usage : python logreg_predict.py dataset_test.csv weights.json")
+        return
+    try:
+        indexes, X_raw = load_dataset(sys.argv[1], features)
+    except (OSError, ValueError, IndexError) as e:
+        print(f"Erreur : dataset invalide '{sys.argv[1]}' ({e})")
+        print("Usage : python logreg_predict.py dataset_test.csv weights.json")
+        return
 
     X = normalize(X_raw, mean, std)
     X = add_x0(X)

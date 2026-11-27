@@ -149,11 +149,19 @@ def main():
         return
     optimize, n_iters = ALGOS[algo_name]
 
-    X_raw, houses = load_dataset(sys.argv[1])
+    try:
+        X_raw, houses = load_dataset(sys.argv[1])
+    except (OSError, ValueError, IndexError) as e:
+        print(f"Erreur : dataset invalide '{sys.argv[1]}' ({e})")
+        print(f"Usage : python logreg_train.py dataset_train.csv [{'|'.join(ALGOS)}]")
+        return
 
     keep = np.isin(houses, HOUSES)
     X_raw = X_raw[keep]
     houses = houses[keep]
+    if len(houses) == 0:
+        print(f"Erreur : aucun eleve avec une maison dans '{sys.argv[1]}' (utiliser dataset_train.csv)")
+        return
 
     mean, std = compute_mean_std(X_raw)
     X = normalize(X_raw, mean, std)
