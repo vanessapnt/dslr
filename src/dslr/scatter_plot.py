@@ -6,17 +6,22 @@ import sys
 
 from dslr.func import count_
 
+
 if __name__ == "__main__":
     if len(sys.argv) != 2:
         print("Usage: python scatter_plot.py <dataset.csv>")
         sys.exit(1)
 
-    df = pd.read_csv(sys.argv[1])
+    try:
+        df = pd.read_csv(sys.argv[1])
+    except:
+        print("File error.")
+        sys.exit(1)
     
     if 'Index' in df.columns:
         df = df.drop(columns=['Index'])
         
-    df = df.fillna(0)
+    df = df.dropna()
 
     G = df[df['Hogwarts House'] == 'Gryffindor'].select_dtypes(include=[np.number])
     S = df[df['Hogwarts House'] == 'Slytherin'].select_dtypes(include=[np.number])
